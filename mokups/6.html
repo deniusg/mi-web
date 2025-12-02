@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Veterinaria - Crear Atención Médica</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5f5f5;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --text-color: #333;
+            --border-color: #ddd;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .main-content {
+            background-color: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        
+        .search-section {
+            background-color: var(--secondary-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        
+        .search-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .patient-info {
+            display: none;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .patient-info.active {
+            display: block;
+        }
+        
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        .patient-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .attention-form {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .attention-form.active {
+            display: block;
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: var(--secondary-color);
+            border-radius: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .required::after {
+            content: " *";
+            color: var(--accent-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a7bc8;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .alert-error {
+            background-color: #ffebee;
+            color: var(--accent-color);
+            border: 1px solid #ffcdd2;
+        }
+        
+        .alert-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .alert-info {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #bbdefb;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+        
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .col {
+            flex: 1;
+        }
+        
+        .treatment-section {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .treatment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .medication-item {
+            background-color: var(--secondary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .medication-details {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 15px;
+            align-items: start;
+        }
+        
+        .medication-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .medication-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-remove {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        
+        .vital-signs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .vital-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .symptoms-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .symptom-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .attention-summary {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+        
+        .attention-summary.active {
+            display: block;
+        }
+        
+        .summary-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: var(--secondary-color);
+            border-radius: 4px;
+        }
+        
+        .summary-label {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        @media (max-width: 768px) {
+            .search-input {
+                flex-direction: column;
+            }
+            
+            .patient-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .patient-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .row {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .medication-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .medication-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .vital-signs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Clínica Veterinaria</div>
+            <h1>Crear Atención Médica</h1>
+        </header>
+        
+        <div class="main-content">
+            <div class="alert alert-info" id="alertInfo">
+                Busque una mascota por nombre o número de chip para crear una atención médica.
+            </div>
+            
+            <div class="alert alert-success" id="alertSuccess">
+                Atención médica creada correctamente. La información ha sido guardada en el historial clínico.
+            </div>
+            
+            <div class="alert alert-error" id="alertError">
+                Error: No se pudo crear la atención. Verifique los datos e intente nuevamente.
+            </div>
+            
+            <div class="search-section">
+                <h2>Buscar Mascota</h2>
+                
+                <div class="search-input">
+                    <input type="text" id="searchInput" placeholder="Ingrese nombre de mascota o número de chip">
+                    <button class="btn btn-primary" id="btnBuscar">Buscar Mascota</button>
+                </div>
+                
+                <div class="patient-info" id="patientInfo">
+                    <div class="patient-header">
+                        <div>
+                            <div class="patient-name" id="patientName">Firulais</div>
+                            <div id="patientSpecies">Perro - Labrador</div>
+                        </div>
+                        <div>
+                            <div class="detail-item">
+                                <span class="detail-label">Dueño:</span>
+                                <span id="patientOwner">Juan Pérez González</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Teléfono:</span>
+                                <span id="patientPhone">+56 9 1234 5678</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="patient-details">
+                        <div class="detail-item">
+                            <span class="detail-label">N° Chip:</span>
+                            <span id="patientChip">123456789</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Edad:</span>
+                            <span id="patientAge">3 años</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Sexo:</span>
+                            <span id="patientSex">Macho</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Última visita:</span>
+                            <span id="patientLastVisit">10/11/2025</span>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-success" id="btnCrearAtencion">Crear Atención Médica</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="attention-form" id="attentionForm">
+                <h2>Nueva Atención Médica</h2>
+                
+                <form id="attentionCreationForm">
+                    <div class="form-section">
+                        <h3>Información General</h3>
+                        
+                        <div class="row">
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="fechaAtencion" class="required">Fecha de Atención</label>
+                                    <input type="date" id="fechaAtencion" name="fechaAtencion" required>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="veterinario" class="required">Veterinario a Cargo</label>
+                                    <select id="veterinario" name="veterinario" required>
+                                        <option value="">Seleccione veterinario</option>
+                                        <option value="dr_perez">Dr. Juan Pérez</option>
+                                        <option value="dra_gonzalez">Dra. María González</option>
+                                        <option value="dr_rodriguez">Dr. Carlos Rodríguez</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="motivoConsulta" class="required">Motivo de Consulta</label>
+                            <input type="text" id="motivoConsulta" name="motivoConsulta" placeholder="Ej: Control anual, vacunación, enfermedad..." required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Signos Vitales y Examen Físico</h3>
+                        
+                        <div class="vital-signs">
+                            <div class="vital-item">
+                                <label for="temperatura">Temperatura (°C)</label>
+                                <input type="number" id="temperatura" name="temperatura" step="0.1" placeholder="37.5">
+                            </div>
+                            <div class="vital-item">
+                                <label for="frecuenciaCardiaca">Frec. Cardíaca (lpm)</label>
+                                <input type="number" id="frecuenciaCardiaca" name="frecuenciaCardiaca" placeholder="120">
+                            </div>
+                            <div class="vital-item">
+                                <label for="frecuenciaRespiratoria">Frec. Respiratoria (rpm)</label>
+                                <input type="number" id="frecuenciaRespiratoria" name="frecuenciaRespiratoria" placeholder="30">
+                            </div>
+                            <div class="vital-item">
+                                <label for="peso">Peso (kg)</label>
+                                <input type="number" id="peso" name="peso" step="0.1" placeholder="25.5">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="examenFisico">Examen Físico</label>
+                            <textarea id="examenFisico" name="examenFisico" placeholder="Describa el examen físico realizado..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Síntomas y Diagnóstico</h3>
+                        
+                        <div class="form-group">
+                            <label>Síntomas Presentados</label>
+                            <div class="symptoms-list">
+                                <div class="symptom-checkbox">
+                                    <input type="checkbox" id="sintoma1" name="sintomas" value="vomitos">
+                                    <label for="sintoma1">Vómitos</label>
+                                </div>
+                                <div class="symptom-checkbox">
+                                    <input type="checkbox" id="sintoma2" name="sintomas" value="diarrea">
+                                    <label for="sintoma2">Diarrea</label>
+                                </div>
+                                <div class="symptom-checkbox">
+                                    <input type="checkbox" id="sintoma3" name="sintomas" value="fiebre">
+                                    <label for="sintoma3">Fiebre</label>
+                                </div>
+                                <div class="symptom-checkbox">
+                                    <input type="checkbox" id="sintoma4" name="sintomas" value="apatia">
+                                    <label for="sintoma4">Apatía</label>
+                                </div>
+                                <div class="symptom-checkbox">
+                                    <input type="checkbox" id="sintoma5" name="sintomas" value="perdida_apetito">
+                                    <label for="sintoma5">Pérdida de apetito</label>
+                                </div>
+                                <div class="symptom-checkbox">
+                                    <input type="checkbox" id="sintoma6" name="sintomas" value="tos">
+                                    <label for="sintoma6">Tos</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="sintomasDescripcion">Descripción de Síntomas</label>
+                            <textarea id="sintomasDescripcion" name="sintomasDescripcion" placeholder="Describa los síntomas en detalle..."></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="diagnostico" class="required">Diagnóstico</label>
+                            <textarea id="diagnostico" name="diagnostico" placeholder="Describa el diagnóstico..." required></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Tratamiento y Medicamentos</h3>
+                        
+                        <div class="form-group">
+                            <label for="tratamiento" class="required">Tratamiento Indicado</label>
+                            <textarea id="tratamiento" name="tratamiento" placeholder="Describa el tratamiento indicado..." required></textarea>
+                        </div>
+                        
+                        <div class="treatment-section">
+                            <div class="treatment-header">
+                                <h4>Medicamentos Recetados</h4>
+                                <button type="button" class="btn btn-primary" id="btnAgregarMedicamento">+ Agregar Medicamento</button>
+                            </div>
+                            
+                            <div id="medicamentosList">
+                                <!-- Los medicamentos se agregarán dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Observaciones y Control</h3>
+                        
+                        <div class="form-group">
+                            <label for="observaciones">Observaciones</label>
+                            <textarea id="observaciones" name="observaciones" placeholder="Observaciones adicionales..."></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="fechaControl">Fecha de Control</label>
+                                    <input type="date" id="fechaControl" name="fechaControl">
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="proximoControl">Próximo Control Recomendado</label>
+                                    <select id="proximoControl" name="proximoControl">
+                                        <option value="">Seleccione opción</option>
+                                        <option value="1_semana">1 semana</option>
+                                        <option value="2_semanas">2 semanas</option>
+                                        <option value="1_mes">1 mes</option>
+                                        <option value="3_meses">3 meses</option>
+                                        <option value="6_meses">6 meses</option>
+                                        <option value="1_ano">1 año</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="instruccionesCuidados">Instrucciones de Cuidados en Casa</label>
+                            <textarea id="instruccionesCuidados" name="instruccionesCuidados" placeholder="Instrucciones para el dueño..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" id="btnCancelar">Cancelar</button>
+                        <button type="submit" class="btn btn-success" id="btnGuardarAtencion">Guardar Atención</button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="attention-summary" id="attentionSummary">
+                <h2>Resumen de Atención Creada</h2>
+                <div id="summaryContent">
+                    <!-- El resumen se generará dinámicamente -->
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="btnNuevaAtencion">Crear Nueva Atención</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos del DOM
+            const searchInput = document.getElementById('searchInput');
+            const btnBuscar = document.getElementById('btnBuscar');
+            const patientInfo = document.getElementById('patientInfo');
+            const attentionForm = document.getElementById('attentionForm');
+            const attentionCreationForm = document.getElementById('attentionCreationForm');
+            const btnCrearAtencion = document.getElementById('btnCrearAtencion');
+            const btnCancelar = document.getElementById('btnCancelar');
+            const btnGuardarAtencion = document.getElementById('btnGuardarAtencion');
+            const btnAgregarMedicamento = document.getElementById('btnAgregarMedicamento');
+            const btnNuevaAtencion = document.getElementById('btnNuevaAtencion');
+            const medicamentosList = document.getElementById('medicamentosList');
+            const attentionSummary = document.getElementById('attentionSummary');
+            const summaryContent = document.getElementById('summaryContent');
+            const alertInfo = document.getElementById('alertInfo');
+            const alertSuccess = document.getElementById('alertSuccess');
+            const alertError = document.getElementById('alertError');
+            
+            // Elementos de información del paciente
+            const patientName = document.getElementById('patientName');
+            const patientSpecies = document.getElementById('patientSpecies');
+            const patientOwner = document.getElementById('patientOwner');
+            const patientPhone = document.getElementById('patientPhone');
+            const patientChip = document.getElementById('patientChip');
+            const patientAge = document.getElementById('patientAge');
+            const patientSex = document.getElementById('patientSex');
+            const patientLastVisit = document.getElementById('patientLastVisit');
+            
+            // Datos de ejemplo (simulación de base de datos)
+            const pacientes = [
+                {
+                    id: 1,
+                    nombre: "Firulais",
+                    especie: "Perro",
+                    raza: "Labrador",
+                    chip: "123456789",
+                    edad: "3 años",
+                    sexo: "Macho",
+                    dueno: {
+                        nombre: "Juan Pérez González",
+                        telefono: "+56 9 1234 5678"
+                    },
+                    ultimaVisita: "10/11/2025",
+                    historial: []
+                },
+                {
+                    id: 2,
+                    nombre: "Michi",
+                    especie: "Gato",
+                    raza: "Siamés",
+                    chip: "987654321",
+                    edad: "2 años",
+                    sexo: "Hembra",
+                    dueno: {
+                        nombre: "Ana Rodríguez Silva",
+                        telefono: "+56 9 5555 4444"
+                    },
+                    ultimaVisita: "05/11/2025",
+                    historial: []
+                }
+            ];
+            
+            // Variables de estado
+            let pacienteActual = null;
+            let medicamentos = [];
+            
+            // Inicializar
+            mostrarAlerta('info', 'Busque una mascota por nombre o número de chip para crear una atención médica.');
+            
+            // Establecer fecha actual por defecto
+            document.getElementById('fechaAtencion').valueAsDate = new Date();
+            
+            // Evento de búsqueda
+            btnBuscar.addEventListener('click', function() {
+                buscarPaciente();
+            });
+            
+            // Buscar con Enter
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    buscarPaciente();
+                }
+            });
+            
+            // Botón crear atención
+            btnCrearAtencion.addEventListener('click', function() {
+                if (pacienteActual) {
+                    iniciarCreacionAtencion();
+                }
+            });
+            
+            // Botón cancelar
+            btnCancelar.addEventListener('click', function() {
+                cancelarCreacion();
+            });
+            
+            // Botón agregar medicamento
+            btnAgregarMedicamento.addEventListener('click', function() {
+                agregarMedicamento();
+            });
+            
+            // Botón nueva atención
+            btnNuevaAtencion.addEventListener('click', function() {
+                nuevaAtencion();
+            });
+            
+            // Enviar formulario
+            attentionCreationForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                guardarAtencion();
+            });
+            
+            // Función de búsqueda
+            function buscarPaciente() {
+                const termino = searchInput.value.trim().toLowerCase();
+                
+                if (!termino) {
+                    mostrarAlerta('error', 'Por favor, ingrese un nombre o número de chip para buscar.');
+                    return;
+                }
+                
+                // Buscar paciente
+                const pacienteEncontrado = pacientes.find(paciente => 
+                    paciente.nombre.toLowerCase().includes(termino) || 
+                    paciente.chip.includes(termino)
+                );
+                
+                if (pacienteEncontrado) {
+                    cargarPaciente(pacienteEncontrado);
+                    mostrarAlerta('info', `Paciente encontrado: ${pacienteEncontrado.nombre}`);
+                } else {
+                    ocultarPaciente();
+                    mostrarAlerta('error', 'No se encontró ningún paciente con los datos proporcionados.');
+                }
+            }
+            
+            // Cargar datos del paciente
+            function cargarPaciente(paciente) {
+                pacienteActual = paciente;
+                
+                // Actualizar información del paciente
+                patientName.textContent = paciente.nombre;
+                patientSpecies.textContent = `${paciente.especie} - ${paciente.raza}`;
+                patientOwner.textContent = paciente.dueno.nombre;
+                patientPhone.textContent = paciente.dueno.telefono;
+                patientChip.textContent = paciente.chip;
+                patientAge.textContent = paciente.edad;
+                patientSex.textContent = paciente.sexo;
+                patientLastVisit.textContent = paciente.ultimaVisita;
+                
+                // Mostrar sección
+                patientInfo.classList.add('active');
+                
+                // Ocultar formulario y resumen
+                attentionForm.classList.remove('active');
+                attentionSummary.classList.remove('active');
+            }
+            
+            // Ocultar información del paciente
+            function ocultarPaciente() {
+                patientInfo.classList.remove('active');
+                attentionForm.classList.remove('active');
+                attentionSummary.classList.remove('active');
+                pacienteActual = null;
+            }
+            
+            // Iniciar creación de atención
+            function iniciarCreacionAtencion() {
+                if (!pacienteActual) return;
+                
+                // Limpiar formulario
+                attentionCreationForm.reset();
+                
+                // Restablecer medicamentos
+                medicamentos = [];
+                medicamentosList.innerHTML = '';
+                
+                // Establecer fecha actual por defecto
+                document.getElementById('fechaAtencion').valueAsDate = new Date();
+                
+                // Mostrar formulario
+                attentionForm.classList.add('active');
+                
+                // Ocultar resumen
+                attentionSummary.classList.remove('active');
+                
+                // Desplazar hacia el formulario
+                attentionForm.scrollIntoView({ behavior: 'smooth' });
+                
+                // Mostrar alerta informativa
+                mostrarAlerta('info', 'Complete los datos de la atención médica.');
+            }
+            
+            // Cancelar creación
+            function cancelarCreacion() {
+                attentionForm.classList.remove('active');
+                mostrarAlerta('info', 'Creación de atención cancelada.');
+            }
+            
+            // Agregar medicamento
+            function agregarMedicamento() {
+                const medicamentoId = Date.now(); // ID único basado en timestamp
+                
+                const medicamentoItem = document.createElement('div');
+                medicamentoItem.className = 'medication-item';
+                medicamentoItem.dataset.id = medicamentoId;
+                
+                medicamentoItem.innerHTML = `
+                    <div class="medication-details">
+                        <div class="medication-inputs">
+                            <div>
+                                <label>Medicamento</label>
+                                <input type="text" placeholder="Nombre del medicamento" class="med-nombre">
+                            </div>
+                            <div>
+                                <label>Dosis</label>
+                                <input type="text" placeholder="Ej: 1 comprimido cada 12h" class="med-dosis">
+                            </div>
+                            <div>
+                                <label>Duración</label>
+                                <input type="text" placeholder="Ej: 7 días" class="med-duracion">
+                            </div>
+                            <div>
+                                <label>Indicaciones</label>
+                                <input type="text" placeholder="Indicaciones especiales" class="med-indicaciones">
+                            </div>
+                        </div>
+                        <div class="medication-actions">
+                            <button type="button" class="btn-remove" data-id="${medicamentoId}">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+                
+                medicamentosList.appendChild(medicamentoItem);
+                
+                // Agregar event listener al botón eliminar
+                const btnRemove = medicamentoItem.querySelector('.btn-remove');
+                btnRemove.addEventListener('click', function() {
+                    eliminarMedicamento(medicamentoId);
+                });
+                
+                // Agregar a la lista de medicamentos
+                medicamentos.push({
+                    id: medicamentoId,
+                    nombre: '',
+                    dosis: '',
+                    duracion: '',
+                    indicaciones: ''
+                });
+            }
+            
+            // Eliminar medicamento
+            function eliminarMedicamento(id) {
+                // Eliminar de la lista
+                medicamentos = medicamentos.filter(med => med.id !== id);
+                
+                // Eliminar del DOM
+                const medicamentoItem = document.querySelector(`.medication-item[data-id="${id}"]`);
+                if (medicamentoItem) {
+                    medicamentoItem.remove();
+                }
+            }
+            
+            // Guardar atención
+            function guardarAtencion() {
+                if (!pacienteActual) return;
+                
+                // Obtener valores del formulario
+                const fechaAtencion = document.getElementById('fechaAtencion').value;
+                const veterinario = document.getElementById('veterinario').value;
+                const motivoConsulta = document.getElementById('motivoConsulta').value.trim();
+                const temperatura = document.getElementById('temperatura').value;
+                const frecuenciaCardiaca = document.getElementById('frecuenciaCardiaca').value;
+                const frecuenciaRespiratoria = document.getElementById('frecuenciaRespiratoria').value;
+                const peso = document.getElementById('peso').value;
+                const examenFisico = document.getElementById('examenFisico').value.trim();
+                const sintomasDescripcion = document.getElementById('sintomasDescripcion').value.trim();
+                const diagnostico = document.getElementById('diagnostico').value.trim();
+                const tratamiento = document.getElementById('tratamiento').value.trim();
+                const observaciones = document.getElementById('observaciones').value.trim();
+                const fechaControl = document.getElementById('fechaControl').value;
+                const proximoControl = document.getElementById('proximoControl').value;
+                const instruccionesCuidados = document.getElementById('instruccionesCuidados').value.trim();
+                
+                // Obtener síntomas seleccionados
+                const sintomasSeleccionados = [];
+                document.querySelectorAll('input[name="sintomas"]:checked').forEach(checkbox => {
+                    sintomasSeleccionados.push(checkbox.value);
+                });
+                
+                // Validar campos obligatorios
+                if (!fechaAtencion || !veterinario || !motivoConsulta || !diagnostico || !tratamiento) {
+                    mostrarAlerta('error', 'Por favor, complete todos los campos obligatorios.');
+                    return;
+                }
+                
+                // Recopilar información de medicamentos
+                const medicamentosRecetados = [];
+                const medicamentoItems = document.querySelectorAll('.medication-item');
+                
+                medicamentoItems.forEach(item => {
+                    const nombre = item.querySelector('.med-nombre').value.trim();
+                    const dosis = item.querySelector('.med-dosis').value.trim();
+                    const duracion = item.querySelector('.med-duracion').value.trim();
+                    const indicaciones = item.querySelector('.med-indicaciones').value.trim();
+                    
+                    if (nombre !== '') {
+                        medicamentosRecetados.push({
+                            nombre: nombre,
+                            dosis: dosis,
+                            duracion: duracion,
+                            indicaciones: indicaciones
+                        });
+                    }
+                });
+                
+                // Crear objeto de atención
+                const atencion = {
+                    id: Date.now(),
+                    fecha: fechaAtencion,
+                    veterinario: document.getElementById('veterinario').options[document.getElementById('veterinario').selectedIndex].text,
+                    motivoConsulta: motivoConsulta,
+                    signosVitales: {
+                        temperatura: temperatura,
+                        frecuenciaCardiaca: frecuenciaCardiaca,
+                        frecuenciaRespiratoria: frecuenciaRespiratoria,
+                        peso: peso
+                    },
+                    examenFisico: examenFisico,
+                    sintomas: {
+                        lista: sintomasSeleccionados,
+                        descripcion: sintomasDescripcion
+                    },
+                    diagnostico: diagnostico,
+                    tratamiento: tratamiento,
+                    medicamentos: medicamentosRecetados,
+                    observaciones: observaciones,
+                    control: {
+                        fecha: fechaControl,
+                        proximoControl: document.getElementById('proximoControl').options[document.getElementById('proximoControl').selectedIndex].text,
+                        instrucciones: instruccionesCuidados
+                    }
+                };
+                
+                // En un sistema real, aquí se enviarían los datos al servidor
+                console.log('Atención creada:', atencion);
+                console.log('Para el paciente:', pacienteActual.nombre);
+                
+                // Agregar al historial del paciente (en memoria)
+                pacienteActual.historial.push(atencion);
+                pacienteActual.ultimaVisita = new Date().toLocaleDateString('es-ES');
+                
+                // Actualizar la visualización
+                patientLastVisit.textContent = pacienteActual.ultimaVisita;
+                
+                // Ocultar formulario
+                attentionForm.classList.remove('active');
+                
+                // Mostrar resumen
+                mostrarResumenAtencion(atencion);
+                
+                // Mostrar éxito
+                mostrarAlerta('success', 'Atención médica creada correctamente. La información ha sido guardada en el historial clínico.');
+            }
+            
+            // Mostrar resumen de atención
+            function mostrarResumenAtencion(atencion) {
+                summaryContent.innerHTML = '';
+                
+                const resumenHTML = `
+                    <div class="summary-item">
+                        <span class="summary-label">Fecha:</span> ${new Date(atencion.fecha).toLocaleDateString('es-ES')}
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Veterinario:</span> ${atencion.veterinario}
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Motivo:</span> ${atencion.motivoConsulta}
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Diagnóstico:</span> ${atencion.diagnostico}
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">Tratamiento:</span> ${atencion.tratamiento}
+                    </div>
+                    ${atencion.medicamentos.length > 0 ? `
+                    <div class="summary-item">
+                        <span class="summary-label">Medicamentos:</span> 
+                        <ul>
+                            ${atencion.medicamentos.map(med => `
+                                <li>${med.nombre} - ${med.dosis} (${med.duracion}) ${med.indicaciones ? '- ' + med.indicaciones : ''}</li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                    ` : ''}
+                    ${atencion.observaciones ? `
+                    <div class="summary-item">
+                        <span class="summary-label">Observaciones:</span> ${atencion.observaciones}
+                    </div>
+                    ` : ''}
+                    ${atencion.control.fecha || atencion.control.proximoControl ? `
+                    <div class="summary-item">
+                        <span class="summary-label">Control:</span> 
+                        ${atencion.control.fecha ? `Próximo control: ${new Date(atencion.control.fecha).toLocaleDateString('es-ES')}` : ''}
+                        ${atencion.control.proximoControl ? ` - ${atencion.control.proximoControl}` : ''}
+                    </div>
+                    ` : ''}
+                `;
+                
+                summaryContent.innerHTML = resumenHTML;
+                attentionSummary.classList.add('active');
+                attentionSummary.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // Nueva atención
+            function nuevaAtencion() {
+                attentionSummary.classList.remove('active');
+                iniciarCreacionAtencion();
+            }
+            
+            // Funciones auxiliares
+            function mostrarAlerta(tipo, mensaje) {
+                // Ocultar todas las alertas primero
+                alertInfo.style.display = 'none';
+                alertSuccess.style.display = 'none';
+                alertError.style.display = 'none';
+                
+                // Mostrar la alerta correspondiente
+                if (tipo === 'success') {
+                    alertSuccess.textContent = mensaje;
+                    alertSuccess.style.display = 'block';
+                } else if (tipo === 'error') {
+                    alertError.textContent = mensaje;
+                    alertError.style.display = 'block';
+                } else {
+                    alertInfo.textContent = mensaje;
+                    alertInfo.style.display = 'block';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

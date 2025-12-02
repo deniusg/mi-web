@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Veterinaria - Eliminar Horas de Atención</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5f5f5;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --text-color: #333;
+            --border-color: #ddd;
+            --today-color: #e8f4fd;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .main-content {
+            background-color: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        
+        .calendar-section {
+            margin-bottom: 30px;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .calendar {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .calendar th {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .calendar td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            vertical-align: top;
+            height: 120px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .calendar td:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .calendar td.today {
+            background-color: var(--today-color);
+        }
+        
+        .calendar td.selected {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .appointments-list {
+            min-height: 80px;
+        }
+        
+        .appointment-item {
+            background-color: var(--secondary-color);
+            padding: 5px 8px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .appointment-item:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .appointment-item.selected {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .appointment-time {
+            font-weight: bold;
+        }
+        
+        .appointment-pet {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .details-section {
+            background-color: var(--secondary-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .appointment-details {
+            display: none;
+        }
+        
+        .appointment-details.active {
+            display: block;
+        }
+        
+        .detail-item {
+            margin-bottom: 10px;
+            display: flex;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            min-width: 120px;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a7bc8;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .alert-error {
+            background-color: #ffebee;
+            color: var(--accent-color);
+            border: 1px solid #ffcdd2;
+        }
+        
+        .alert-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .alert-info {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #bbdefb;
+        }
+        
+        .confirmation-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .confirmation-modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal-header {
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            color: var(--accent-color);
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .filter-section {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .calendar th, .calendar td {
+                padding: 5px;
+                font-size: 0.8em;
+            }
+            
+            .appointment-item {
+                font-size: 0.7em;
+                padding: 3px 5px;
+            }
+            
+            .filter-section {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Clínica Veterinaria</div>
+            <h1>Eliminar Horas de Atención</h1>
+        </header>
+        
+        <div class="main-content">
+            <div class="alert alert-info" id="alertInfo">
+                Seleccione una fecha en el calendario y luego una cita para eliminarla.
+            </div>
+            
+            <div class="alert alert-success" id="alertSuccess">
+                Cita eliminada correctamente. El horario ha sido liberado.
+            </div>
+            
+            <div class="alert alert-error" id="alertError">
+                Error: No se pudo eliminar la cita. Intente nuevamente.
+            </div>
+            
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label for="filterVeterinario">Veterinario:</label>
+                    <select id="filterVeterinario">
+                        <option value="all">Todos los veterinarios</option>
+                        <option value="vet001">Dr. Juan Pérez</option>
+                        <option value="vet002">Dra. María González</option>
+                        <option value="vet003">Dr. Carlos Rodríguez</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="filterEstado">Estado:</label>
+                    <select id="filterEstado">
+                        <option value="all">Todas las citas</option>
+                        <option value="confirmada">Confirmadas</option>
+                        <option value="pendiente">Pendientes</option>
+                        <option value="cancelada">Canceladas</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-primary" id="btnHoy">Hoy</button>
+            </div>
+            
+            <div class="calendar-section">
+                <div class="calendar-header">
+                    <h2 id="currentMonth">Noviembre 2025</h2>
+                    <div class="calendar-nav">
+                        <button class="btn btn-secondary" id="prevMonth">‹ Mes anterior</button>
+                        <button class="btn btn-secondary" id="nextMonth">Mes siguiente ›</button>
+                    </div>
+                </div>
+                
+                <table class="calendar">
+                    <thead>
+                        <tr>
+                            <th>Lunes</th>
+                            <th>Martes</th>
+                            <th>Miércoles</th>
+                            <th>Jueves</th>
+                            <th>Viernes</th>
+                            <th>Sábado</th>
+                            <th>Domingo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="calendarBody">
+                        <!-- El calendario se genera con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="details-section">
+                <h3 id="selectedDateTitle">Citas del día seleccionado</h3>
+                
+                <div class="appointment-details" id="appointmentDetails">
+                    <div class="empty-state" id="emptyDate">
+                        Seleccione una fecha para ver las citas programadas.
+                    </div>
+                    
+                    <div class="empty-state" id="emptyAppointments" style="display: none;">
+                        No hay citas programadas para esta fecha.
+                    </div>
+                    
+                    <div id="appointmentsList">
+                        <!-- Las citas se generan con JavaScript -->
+                    </div>
+                    
+                    <div class="button-group" id="actionButtons" style="display: none;">
+                        <button class="btn btn-danger" id="btnEliminar">Eliminar Cita Seleccionada</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de confirmación -->
+    <div class="confirmation-modal" id="confirmationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Confirmar Eliminación</h3>
+            </div>
+            <div class="modal-body">
+                <p>¿Está seguro de que desea eliminar la siguiente cita?</p>
+                <div class="appointment-summary" id="modalAppointmentSummary">
+                    <!-- Los detalles de la cita se llenan con JavaScript -->
+                </div>
+                <p class="warning-text" style="color: var(--accent-color); margin-top: 10px;">
+                    <strong>Advertencia:</strong> Esta acción no se puede deshacer.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btnCancelarEliminacion">Cancelar</button>
+                <button class="btn btn-danger" id="btnConfirmarEliminacion">Eliminar Cita</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos del DOM
+            const calendarBody = document.getElementById('calendarBody');
+            const currentMonthElement = document.getElementById('currentMonth');
+            const selectedDateTitle = document.getElementById('selectedDateTitle');
+            const appointmentsList = document.getElementById('appointmentsList');
+            const actionButtons = document.getElementById('actionButtons');
+            const alertInfo = document.getElementById('alertInfo');
+            const alertSuccess = document.getElementById('alertSuccess');
+            const alertError = document.getElementById('alertError');
+            const emptyDate = document.getElementById('emptyDate');
+            const emptyAppointments = document.getElementById('emptyAppointments');
+            const confirmationModal = document.getElementById('confirmationModal');
+            const modalAppointmentSummary = document.getElementById('modalAppointmentSummary');
+            
+            // Botones
+            const btnPrevMonth = document.getElementById('prevMonth');
+            const btnNextMonth = document.getElementById('nextMonth');
+            const btnHoy = document.getElementById('btnHoy');
+            const btnEliminar = document.getElementById('btnEliminar');
+            const btnCancelarEliminacion = document.getElementById('btnCancelarEliminacion');
+            const btnConfirmarEliminacion = document.getElementById('btnConfirmarEliminacion');
+            
+            // Filtros
+            const filterVeterinario = document.getElementById('filterVeterinario');
+            const filterEstado = document.getElementById('filterEstado');
+            
+            // Variables de estado
+            let currentDate = new Date(2025, 10, 10); // Noviembre 10, 2025
+            let selectedDate = null;
+            let selectedAppointment = null;
+            
+            // Citas de ejemplo (simulación de base de datos)
+            let appointments = {
+                '2025-11-10': [
+                    { id: 1, time: '09:00', pet: 'Firulais', owner: 'Juan Pérez', vet: 'Dr. Juan Pérez', type: 'Consulta general', status: 'confirmada' },
+                    { id: 2, time: '11:30', pet: 'Michi', owner: 'Ana Rodríguez', vet: 'Dra. María González', type: 'Vacunación', status: 'pendiente' },
+                    { id: 3, time: '15:00', pet: 'Toby', owner: 'Carlos López', vet: 'Dr. Carlos Rodríguez', type: 'Control', status: 'confirmada' }
+                ],
+                '2025-11-12': [
+                    { id: 4, time: '10:00', pet: 'Luna', owner: 'María Silva', vet: 'Dra. María González', type: 'Cirugía', status: 'confirmada' },
+                    { id: 5, time: '14:30', pet: 'Rocky', owner: 'Pedro Martínez', vet: 'Dr. Juan Pérez', type: 'Emergencia', status: 'confirmada' }
+                ],
+                '2025-11-15': [
+                    { id: 6, time: '08:30', pet: 'Simba', owner: 'Laura Fernández', vet: 'Dr. Carlos Rodríguez', type: 'Desparasitación', status: 'pendiente' },
+                    { id: 7, time: '16:00', pet: 'Nala', owner: 'Roberto Díaz', vet: 'Dra. María González', type: 'Consulta general', status: 'confirmada' }
+                ]
+            };
+            
+            // Inicializar
+            renderCalendar();
+            updateSelectedDateTitle();
+            
+            // Navegación del calendario
+            btnPrevMonth.addEventListener('click', function() {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar();
+            });
+            
+            btnNextMonth.addEventListener('click', function() {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar();
+            });
+            
+            btnHoy.addEventListener('click', function() {
+                currentDate = new Date();
+                renderCalendar();
+                selectDate(new Date());
+            });
+            
+            // Filtros
+            filterVeterinario.addEventListener('change', function() {
+                if (selectedDate) {
+                    renderAppointmentsForDate(selectedDate);
+                }
+            });
+            
+            filterEstado.addEventListener('change', function() {
+                if (selectedDate) {
+                    renderAppointmentsForDate(selectedDate);
+                }
+            });
+            
+            // Botón eliminar
+            btnEliminar.addEventListener('click', function() {
+                if (!selectedAppointment) {
+                    showAlert('error', 'Por favor, seleccione una cita para eliminar.');
+                    return;
+                }
+                
+                showConfirmationModal(selectedAppointment);
+            });
+            
+            // Modal de confirmación
+            btnCancelarEliminacion.addEventListener('click', function() {
+                confirmationModal.classList.remove('active');
+            });
+            
+            btnConfirmarEliminacion.addEventListener('click', function() {
+                deleteAppointment(selectedAppointment);
+                confirmationModal.classList.remove('active');
+            });
+            
+            // Renderizar calendario
+            function renderCalendar() {
+                calendarBody.innerHTML = '';
+                
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth();
+                
+                // Actualizar el encabezado del mes
+                const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+                ];
+                currentMonthElement.textContent = `${monthNames[month]} ${year}`;
+                
+                // Primer día del mes
+                const firstDay = new Date(year, month, 1);
+                // Último día del mes
+                const lastDay = new Date(year, month + 1, 0);
+                // Día de la semana del primer día (0 = Domingo, 1 = Lunes, etc.)
+                const firstDayOfWeek = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+                
+                // Fecha actual
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                let date = new Date(firstDay);
+                date.setDate(date.getDate() - firstDayOfWeek);
+                
+                // Generar semanas
+                for (let week = 0; week < 6; week++) {
+                    const row = document.createElement('tr');
+                    
+                    for (let day = 0; day < 7; day++) {
+                        const cell = document.createElement('td');
+                        const dayNumber = document.createElement('div');
+                        dayNumber.className = 'day-number';
+                        dayNumber.textContent = date.getDate();
+                        
+                        const appointmentsContainer = document.createElement('div');
+                        appointmentsContainer.className = 'appointments-list';
+                        
+                        // Verificar si es hoy
+                        const cellDate = new Date(date);
+                        cellDate.setHours(0, 0, 0, 0);
+                        
+                        if (cellDate.getTime() === today.getTime()) {
+                            cell.classList.add('today');
+                        }
+                        
+                        // Verificar si es el mes actual
+                        if (date.getMonth() !== month) {
+                            cell.style.opacity = '0.5';
+                        } else {
+                            // Agregar citas para este día
+                            const dateKey = formatDateKey(date);
+                            if (appointments[dateKey]) {
+                                const dayAppointments = appointments[dateKey];
+                                
+                                // Mostrar hasta 3 citas, el resto con "..."
+                                for (let i = 0; i < Math.min(dayAppointments.length, 3); i++) {
+                                    const appointment = dayAppointments[i];
+                                    const appointmentElement = document.createElement('div');
+                                    appointmentElement.className = 'appointment-item';
+                                    appointmentElement.innerHTML = `
+                                        <div class="appointment-time">${appointment.time}</div>
+                                        <div class="appointment-pet">${appointment.pet}</div>
+                                    `;
+                                    appointmentsContainer.appendChild(appointmentElement);
+                                }
+                                
+                                if (dayAppointments.length > 3) {
+                                    const moreElement = document.createElement('div');
+                                    moreElement.style.fontSize = '0.8em';
+                                    moreElement.style.color = '#666';
+                                    moreElement.textContent = `+${dayAppointments.length - 3} más`;
+                                    appointmentsContainer.appendChild(moreElement);
+                                }
+                            }
+                            
+                            // Hacer clicable solo los días del mes actual
+                            cell.addEventListener('click', function() {
+                                selectDate(new Date(date));
+                            });
+                        }
+                        
+                        cell.appendChild(dayNumber);
+                        cell.appendChild(appointmentsContainer);
+                        row.appendChild(cell);
+                        
+                        // Siguiente día
+                        date.setDate(date.getDate() + 1);
+                    }
+                    
+                    calendarBody.appendChild(row);
+                }
+            }
+            
+            // Seleccionar fecha
+            function selectDate(date) {
+                // Quitar selección anterior
+                const previouslySelected = document.querySelector('.calendar td.selected');
+                if (previouslySelected) {
+                    previouslySelected.classList.remove('selected');
+                }
+                
+                // Marcar como seleccionado en el calendario
+                const allCells = document.querySelectorAll('.calendar td');
+                allCells.forEach(cell => {
+                    const cellDate = getDateFromCell(cell);
+                    if (cellDate && cellDate.getTime() === date.getTime()) {
+                        cell.classList.add('selected');
+                    }
+                });
+                
+                selectedDate = date;
+                selectedAppointment = null;
+                
+                updateSelectedDateTitle();
+                renderAppointmentsForDate(date);
+                
+                // Ocultar alertas
+                hideAlerts();
+                alertInfo.style.display = 'block';
+            }
+            
+            // Obtener fecha desde una celda del calendario
+            function getDateFromCell(cell) {
+                const dayNumber = cell.querySelector('.day-number').textContent;
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth();
+                
+                return new Date(year, month, parseInt(dayNumber));
+            }
+            
+            // Renderizar citas para la fecha seleccionada
+            function renderAppointmentsForDate(date) {
+                const dateKey = formatDateKey(date);
+                let dayAppointments = appointments[dateKey] || [];
+                
+                // Aplicar filtros
+                const vetFilter = filterVeterinario.value;
+                const statusFilter = filterEstado.value;
+                
+                if (vetFilter !== 'all') {
+                    dayAppointments = dayAppointments.filter(app => {
+                        const vetId = app.vet === 'Dr. Juan Pérez' ? 'vet001' : 
+                                     app.vet === 'Dra. María González' ? 'vet002' : 'vet003';
+                        return vetId === vetFilter;
+                    });
+                }
+                
+                if (statusFilter !== 'all') {
+                    dayAppointments = dayAppointments.filter(app => app.status === statusFilter);
+                }
+                
+                // Actualizar interfaz
+                emptyDate.style.display = 'none';
+                
+                if (dayAppointments.length === 0) {
+                    emptyAppointments.style.display = 'block';
+                    appointmentsList.innerHTML = '';
+                    actionButtons.style.display = 'none';
+                    return;
+                }
+                
+                emptyAppointments.style.display = 'none';
+                appointmentsList.innerHTML = '';
+                
+                dayAppointments.forEach(appointment => {
+                    const appointmentElement = document.createElement('div');
+                    appointmentElement.className = 'appointment-item';
+                    appointmentElement.dataset.id = appointment.id;
+                    
+                    // Estilo según estado
+                    if (appointment.status === 'confirmada') {
+                        appointmentElement.style.borderLeft = '4px solid var(--success-color)';
+                    } else if (appointment.status === 'pendiente') {
+                        appointmentElement.style.borderLeft = '4px solid var(--warning-color)';
+                    } else {
+                        appointmentElement.style.borderLeft = '4px solid var(--accent-color)';
+                    }
+                    
+                    appointmentElement.innerHTML = `
+                        <div style="display: flex; justify-content: space-between;">
+                            <div>
+                                <div class="appointment-time" style="font-size: 1.1em;">${appointment.time}</div>
+                                <div style="font-weight: bold;">${appointment.pet}</div>
+                                <div>Dueño: ${appointment.owner}</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div>${appointment.vet}</div>
+                                <div style="font-size: 0.9em; color: #666;">${appointment.type}</div>
+                                <div style="font-size: 0.8em; padding: 2px 6px; background-color: ${getStatusColor(appointment.status)}; color: white; border-radius: 10px; display: inline-block; margin-top: 5px;">
+                                    ${appointment.status}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    appointmentElement.addEventListener('click', function() {
+                        selectAppointment(appointment);
+                    });
+                    
+                    appointmentsList.appendChild(appointmentElement);
+                });
+                
+                actionButtons.style.display = 'flex';
+            }
+            
+            // Seleccionar cita
+            function selectAppointment(appointment) {
+                // Quitar selección anterior
+                const previouslySelected = document.querySelector('.appointment-item.selected');
+                if (previouslySelected) {
+                    previouslySelected.classList.remove('selected');
+                }
+                
+                // Marcar como seleccionado
+                const appointmentElement = document.querySelector(`.appointment-item[data-id="${appointment.id}"]`);
+                if (appointmentElement) {
+                    appointmentElement.classList.add('selected');
+                }
+                
+                selectedAppointment = appointment;
+                
+                // Actualizar alerta
+                alertInfo.textContent = `Cita seleccionada: ${appointment.pet} a las ${appointment.time}. Haga clic en "Eliminar Cita" para continuar.`;
+            }
+            
+            // Mostrar modal de confirmación
+            function showConfirmationModal(appointment) {
+                modalAppointmentSummary.innerHTML = `
+                    <div class="detail-item">
+                        <span class="detail-label">Fecha:</span>
+                        <span>${formatDate(selectedDate)}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Hora:</span>
+                        <span>${appointment.time}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Mascota:</span>
+                        <span>${appointment.pet}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Dueño:</span>
+                        <span>${appointment.owner}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Veterinario:</span>
+                        <span>${appointment.vet}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">Tipo:</span>
+                        <span>${appointment.type}</span>
+                    </div>
+                `;
+                
+                confirmationModal.classList.add('active');
+            }
+            
+            // Eliminar cita
+            function deleteAppointment(appointment) {
+                const dateKey = formatDateKey(selectedDate);
+                
+                if (appointments[dateKey]) {
+                    // Filtrar la cita eliminada
+                    appointments[dateKey] = appointments[dateKey].filter(app => app.id !== appointment.id);
+                    
+                    // Si no quedan citas, eliminar la fecha
+                    if (appointments[dateKey].length === 0) {
+                        delete appointments[dateKey];
+                    }
+                    
+                    // Actualizar interfaz
+                    renderCalendar();
+                    renderAppointmentsForDate(selectedDate);
+                    
+                    // Mostrar éxito
+                    showAlert('success', 'Cita eliminada correctamente. El horario ha sido liberado.');
+                    
+                    // En un sistema real, aquí se enviaría la solicitud de eliminación al servidor
+                    console.log('Cita eliminada:', appointment);
+                }
+            }
+            
+            // Funciones auxiliares
+            function formatDate(date) {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                return date.toLocaleDateString('es-ES', options);
+            }
+            
+            function formatDateKey(date) {
+                return date.toISOString().split('T')[0];
+            }
+            
+            function updateSelectedDateTitle() {
+                if (selectedDate) {
+                    selectedDateTitle.textContent = `Citas del ${formatDate(selectedDate)}`;
+                } else {
+                    selectedDateTitle.textContent = 'Citas del día seleccionado';
+                }
+            }
+            
+            function getStatusColor(status) {
+                switch(status) {
+                    case 'confirmada': return '#2ecc71';
+                    case 'pendiente': return '#f39c12';
+                    case 'cancelada': return '#e74c3c';
+                    default: return '#95a5a6';
+                }
+            }
+            
+            function showAlert(type, message) {
+                hideAlerts();
+                
+                if (type === 'success') {
+                    alertSuccess.textContent = message;
+                    alertSuccess.style.display = 'block';
+                } else if (type === 'error') {
+                    alertError.textContent = message;
+                    alertError.style.display = 'block';
+                } else {
+                    alertInfo.textContent = message;
+                    alertInfo.style.display = 'block';
+                }
+            }
+            
+            function hideAlerts() {
+                alertInfo.style.display = 'none';
+                alertSuccess.style.display = 'none';
+                alertError.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

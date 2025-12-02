@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Veterinaria - Modificar Ficha</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5f5f5;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --text-color: #333;
+            --border-color: #ddd;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .search-section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-container {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            display: none; /* Oculto inicialmente hasta que se busque una ficha */
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        
+        .search-options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .search-option {
+            flex: 1;
+        }
+        
+        .search-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .required::after {
+            content: " *";
+            color: var(--accent-color);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a7bc8;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .alert-error {
+            background-color: #ffebee;
+            color: var(--accent-color);
+            border: 1px solid #ffcdd2;
+        }
+        
+        .alert-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .alert-info {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #bbdefb;
+        }
+        
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .col {
+            flex: 1;
+        }
+        
+        .search-results {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result-item {
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .result-item:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .pet-name {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .owner-name {
+            color: var(--text-color);
+        }
+        
+        .result-details {
+            margin-top: 10px;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            font-size: 0.8em;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .row {
+                flex-direction: column;
+            }
+            
+            .search-options {
+                flex-direction: column;
+            }
+            
+            .result-details {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Clínica Veterinaria</div>
+            <h1>Modificar Ficha Clínica</h1>
+        </header>
+        
+        <div class="search-section">
+            <h2>Buscar Ficha Existente</h2>
+            
+            <div class="alert alert-info" id="alertInfo">
+                Ingrese el RUT del dueño o el N° de chip de la mascota para buscar la ficha.
+            </div>
+            
+            <div class="alert alert-error" id="alertError">
+                No se encontró ninguna ficha con los datos proporcionados.
+            </div>
+            
+            <div class="search-options">
+                <div class="search-option">
+                    <label for="rutBusqueda">Buscar por RUT del Dueño</label>
+                    <div class="search-input">
+                        <input type="text" id="rutBusqueda" name="rutBusqueda" placeholder="Ej: 12.345.678-9">
+                        <button class="btn btn-primary" id="btnBuscarRut">Buscar</button>
+                    </div>
+                </div>
+                
+                <div class="search-option">
+                    <label for="chipBusqueda">Buscar por N° de Chip</label>
+                    <div class="search-input">
+                        <input type="text" id="chipBusqueda" name="chipBusqueda" placeholder="Número de chip">
+                        <button class="btn btn-primary" id="btnBuscarChip">Buscar</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="search-results" id="searchResults">
+                <h3>Resultados de la búsqueda</h3>
+                <div class="result-item" id="resultTemplate" style="display: none;">
+                    <div class="result-header">
+                        <div class="pet-name">Nombre de la Mascota</div>
+                        <button class="btn btn-warning btn-modificar">Modificar</button>
+                    </div>
+                    <div class="owner-name">Dueño: Nombre Apellido</div>
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <span class="detail-label">RUT Dueño</span>
+                            <span class="rut">12.345.678-9</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">N° Chip</span>
+                            <span class="chip">123456789</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Especie</span>
+                            <span class="especie">Perro</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Raza</span>
+                            <span class="raza">Labrador</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-container" id="formContainer">
+            <div id="alertSuccess" class="alert alert-success">
+                Ficha modificada correctamente.
+            </div>
+            
+            <div id="alertFormError" class="alert alert-error">
+                Error: Complete todos los campos obligatorios.
+            </div>
+            
+            <form id="fichaForm">
+                <div class="form-section">
+                    <h2>Datos de la Mascota</h2>
+                    
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="nombreMascota" class="required">Nombre de Mascota</label>
+                                <input type="text" id="nombreMascota" name="nombreMascota" required>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="numeroChip" class="required">Nº de Chip</label>
+                                <input type="text" id="numeroChip" name="numeroChip" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="sexo" class="required">Sexo</label>
+                                <select id="sexo" name="sexo" required>
+                                    <option value="">Seleccione</option>
+                                    <option value="macho">Macho</option>
+                                    <option value="hembra">Hembra</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="edad" class="required">Edad</label>
+                                <input type="text" id="edad" name="edad" placeholder="Ej: 3 años" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="raza" class="required">Raza</label>
+                        <input type="text" id="raza" name="raza" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="especie" class="required">Especie</label>
+                        <select id="especie" name="especie" required>
+                            <option value="">Seleccione</option>
+                            <option value="perro">Perro</option>
+                            <option value="gato">Gato</option>
+                            <option value="ave">Ave</option>
+                            <option value="roedor">Roedor</option>
+                            <option value="reptil">Reptil</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2>Datos del Dueño</h2>
+                    
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="rut" class="required">RUT</label>
+                                <input type="text" id="rut" name="rut" placeholder="Ej: 12.345.678-9" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="nombres" class="required">Nombres</label>
+                                <input type="text" id="nombres" name="nombres" required>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="apellidos" class="required">Apellidos</label>
+                                <input type="text" id="apellidos" name="apellidos" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="fono" class="required">Fono</label>
+                                <input type="tel" id="fono" name="fono" required>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="contacto1">Contacto 1</label>
+                                <input type="text" id="contacto1" name="contacto1">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="email" class="required">Email</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="contacto2">Contacto 2</label>
+                                <input type="text" id="contacto2" name="contacto2">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="direccion">Dirección</label>
+                        <input type="text" id="direccion" name="direccion">
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <h2>Datos del Veterinario</h2>
+                    
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="idVeterinario" class="required">ID</label>
+                                <input type="text" id="idVeterinario" name="idVeterinario" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="nombreVeterinario" class="required">Nombre</label>
+                                <input type="text" id="nombreVeterinario" name="nombreVeterinario" required>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="form-group">
+                                <label for="apellidosVeterinario" class="required">Apellidos</label>
+                                <input type="text" id="apellidosVeterinario" name="apellidosVeterinario" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button type="button" class="btn btn-secondary" id="btnCancelar">Cancelar</button>
+                    <button type="submit" class="btn btn-success" id="btnActualizar">Actualizar Ficha</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos del DOM
+            const searchSection = document.querySelector('.search-section');
+            const formContainer = document.getElementById('formContainer');
+            const searchResults = document.getElementById('searchResults');
+            const alertInfo = document.getElementById('alertInfo');
+            const alertError = document.getElementById('alertError');
+            const alertSuccess = document.getElementById('alertSuccess');
+            const alertFormError = document.getElementById('alertFormError');
+            const fichaForm = document.getElementById('fichaForm');
+            const btnBuscarRut = document.getElementById('btnBuscarRut');
+            const btnBuscarChip = document.getElementById('btnBuscarChip');
+            const btnCancelar = document.getElementById('btnCancelar');
+            const btnActualizar = document.getElementById('btnActualizar');
+            
+            // Datos de ejemplo (simulación de base de datos)
+            const fichasEjemplo = [
+                {
+                    id: 1,
+                    mascota: {
+                        nombre: "Firulais",
+                        chip: "123456789",
+                        sexo: "macho",
+                        edad: "3 años",
+                        raza: "Labrador",
+                        especie: "perro"
+                    },
+                    dueno: {
+                        rut: "12.345.678-9",
+                        nombres: "Juan",
+                        apellidos: "Pérez González",
+                        fono: "+56 9 1234 5678",
+                        contacto1: "+56 9 8765 4321",
+                        email: "juan.perez@email.com",
+                        contacto2: "",
+                        direccion: "Av. Principal 123, Santiago"
+                    },
+                    veterinario: {
+                        id: "VET001",
+                        nombre: "María",
+                        apellidos: "González López"
+                    }
+                },
+                {
+                    id: 2,
+                    mascota: {
+                        nombre: "Michi",
+                        chip: "987654321",
+                        sexo: "hembra",
+                        edad: "2 años",
+                        raza: "Siamés",
+                        especie: "gato"
+                    },
+                    dueno: {
+                        rut: "98.765.432-1",
+                        nombres: "Ana",
+                        apellidos: "Rodríguez Silva",
+                        fono: "+56 9 5555 4444",
+                        contacto1: "",
+                        email: "ana.rodriguez@email.com",
+                        contacto2: "",
+                        direccion: "Calle Secundaria 456, Providencia"
+                    },
+                    veterinario: {
+                        id: "VET002",
+                        nombre: "Carlos",
+                        apellidos: "Martínez Rojas"
+                    }
+                }
+            ];
+            
+            // Mostrar alerta informativa inicial
+            alertInfo.style.display = 'block';
+            
+            // Buscar por RUT
+            btnBuscarRut.addEventListener('click', function() {
+                const rut = document.getElementById('rutBusqueda').value.trim();
+                if (!rut) {
+                    alertError.textContent = 'Por favor, ingrese un RUT para buscar.';
+                    alertError.style.display = 'block';
+                    return;
+                }
+                
+                buscarFicha('rut', rut);
+            });
+            
+            // Buscar por chip
+            btnBuscarChip.addEventListener('click', function() {
+                const chip = document.getElementById('chipBusqueda').value.trim();
+                if (!chip) {
+                    alertError.textContent = 'Por favor, ingrese un número de chip para buscar.';
+                    alertError.style.display = 'block';
+                    return;
+                }
+                
+                buscarFicha('chip', chip);
+            });
+            
+            // Función de búsqueda
+            function buscarFicha(tipo, valor) {
+                // Ocultar alertas
+                alertInfo.style.display = 'none';
+                alertError.style.display = 'none';
+                
+                // Buscar en los datos de ejemplo
+                let fichasEncontradas = [];
+                
+                if (tipo === 'rut') {
+                    fichasEncontradas = fichasEjemplo.filter(ficha => 
+                        ficha.dueno.rut === valor
+                    );
+                } else if (tipo === 'chip') {
+                    fichasEncontradas = fichasEjemplo.filter(ficha => 
+                        ficha.mascota.chip === valor
+                    );
+                }
+                
+                // Mostrar resultados
+                if (fichasEncontradas.length > 0) {
+                    mostrarResultados(fichasEncontradas);
+                } else {
+                    alertError.textContent = 'No se encontró ninguna ficha con los datos proporcionados.';
+                    alertError.style.display = 'block';
+                    searchResults.style.display = 'none';
+                }
+            }
+            
+            // Mostrar resultados de búsqueda
+            function mostrarResultados(fichas) {
+                searchResults.innerHTML = '<h3>Resultados de la búsqueda</h3>';
+                
+                fichas.forEach(ficha => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'result-item';
+                    resultItem.dataset.id = ficha.id;
+                    
+                    resultItem.innerHTML = `
+                        <div class="result-header">
+                            <div class="pet-name">${ficha.mascota.nombre}</div>
+                            <button class="btn btn-warning btn-modificar">Modificar</button>
+                        </div>
+                        <div class="owner-name">Dueño: ${ficha.dueno.nombres} ${ficha.dueno.apellidos}</div>
+                        <div class="result-details">
+                            <div class="detail-item">
+                                <span class="detail-label">RUT Dueño</span>
+                                <span class="rut">${ficha.dueno.rut}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">N° Chip</span>
+                                <span class="chip">${ficha.mascota.chip}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Especie</span>
+                                <span class="especie">${capitalizeFirstLetter(ficha.mascota.especie)}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Raza</span>
+                                <span class="raza">${ficha.mascota.raza}</span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    searchResults.appendChild(resultItem);
+                });
+                
+                searchResults.style.display = 'block';
+                
+                // Agregar event listeners a los botones de modificar
+                document.querySelectorAll('.btn-modificar').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const fichaId = this.closest('.result-item').dataset.id;
+                        cargarFichaParaEdicion(parseInt(fichaId));
+                    });
+                });
+            }
+            
+            // Cargar ficha para edición
+            function cargarFichaParaEdicion(id) {
+                const ficha = fichasEjemplo.find(f => f.id === id);
+                
+                if (!ficha) return;
+                
+                // Llenar el formulario con los datos de la ficha
+                document.getElementById('nombreMascota').value = ficha.mascota.nombre;
+                document.getElementById('numeroChip').value = ficha.mascota.chip;
+                document.getElementById('sexo').value = ficha.mascota.sexo;
+                document.getElementById('edad').value = ficha.mascota.edad;
+                document.getElementById('raza').value = ficha.mascota.raza;
+                document.getElementById('especie').value = ficha.mascota.especie;
+                
+                document.getElementById('rut').value = ficha.dueno.rut;
+                document.getElementById('nombres').value = ficha.dueno.nombres;
+                document.getElementById('apellidos').value = ficha.dueno.apellidos;
+                document.getElementById('fono').value = ficha.dueno.fono;
+                document.getElementById('contacto1').value = ficha.dueno.contacto1;
+                document.getElementById('email').value = ficha.dueno.email;
+                document.getElementById('contacto2').value = ficha.dueno.contacto2;
+                document.getElementById('direccion').value = ficha.dueno.direccion;
+                
+                document.getElementById('idVeterinario').value = ficha.veterinario.id;
+                document.getElementById('nombreVeterinario').value = ficha.veterinario.nombre;
+                document.getElementById('apellidosVeterinario').value = ficha.veterinario.apellidos;
+                
+                // Mostrar el formulario y ocultar la búsqueda
+                searchSection.style.display = 'none';
+                formContainer.style.display = 'block';
+                
+                // Guardar el ID de la ficha que se está editando
+                fichaForm.dataset.editingId = id;
+            }
+            
+            // Enviar formulario de modificación
+            fichaForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Ocultar alertas
+                alertFormError.style.display = 'none';
+                alertSuccess.style.display = 'none';
+                
+                // Validar campos obligatorios
+                const requiredFields = fichaForm.querySelectorAll('[required]');
+                let isValid = true;
+                
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        isValid = false;
+                        field.style.borderColor = 'var(--accent-color)';
+                    } else {
+                        field.style.borderColor = 'var(--border-color)';
+                    }
+                });
+                
+                if (!isValid) {
+                    alertFormError.style.display = 'block';
+                    return;
+                }
+                
+                // En un sistema real, aquí se enviarían los datos actualizados al servidor
+                const fichaId = parseInt(fichaForm.dataset.editingId);
+                console.log('Ficha modificada:', {
+                    id: fichaId,
+                    mascota: {
+                        nombre: document.getElementById('nombreMascota').value,
+                        chip: document.getElementById('numeroChip').value,
+                        sexo: document.getElementById('sexo').value,
+                        edad: document.getElementById('edad').value,
+                        raza: document.getElementById('raza').value,
+                        especie: document.getElementById('especie').value
+                    },
+                    dueno: {
+                        rut: document.getElementById('rut').value,
+                        nombres: document.getElementById('nombres').value,
+                        apellidos: document.getElementById('apellidos').value,
+                        fono: document.getElementById('fono').value,
+                        contacto1: document.getElementById('contacto1').value,
+                        email: document.getElementById('email').value,
+                        contacto2: document.getElementById('contacto2').value,
+                        direccion: document.getElementById('direccion').value
+                    },
+                    veterinario: {
+                        id: document.getElementById('idVeterinario').value,
+                        nombre: document.getElementById('nombreVeterinario').value,
+                        apellidos: document.getElementById('apellidosVeterinario').value
+                    }
+                });
+                
+                // Mostrar éxito
+                alertSuccess.style.display = 'block';
+                
+                // Regresar a la búsqueda después de un tiempo
+                setTimeout(() => {
+                    volverABusqueda();
+                }, 2000);
+            });
+            
+            // Botón cancelar
+            btnCancelar.addEventListener('click', function() {
+                if (confirm('¿Está seguro de que desea cancelar? Se perderán todos los cambios no guardados.')) {
+                    volverABusqueda();
+                }
+            });
+            
+            // Volver a la pantalla de búsqueda
+            function volverABusqueda() {
+                formContainer.style.display = 'none';
+                searchSection.style.display = 'block';
+                searchResults.style.display = 'none';
+                fichaForm.reset();
+                alertInfo.style.display = 'block';
+                
+                // Limpiar estilos de error
+                const fields = fichaForm.querySelectorAll('input, select');
+                fields.forEach(field => {
+                    field.style.borderColor = 'var(--border-color)';
+                });
+            }
+            
+            // Función auxiliar para capitalizar la primera letra
+            function capitalizeFirstLetter(string) {
+                return string.charAt(0).toUpperCase() + string.slice(1);
+            }
+            
+            // Quitar el estilo de error cuando el usuario empiece a escribir
+            const inputs = fichaForm.querySelectorAll('input, select');
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    this.style.borderColor = 'var(--border-color)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

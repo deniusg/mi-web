@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Veterinaria - Modificar Atenciones</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5f5f5;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --text-color: #333;
+            --border-color: #ddd;
+            --history-color: #e8f4fd;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .main-content {
+            background-color: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        
+        .search-section {
+            background-color: var(--secondary-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        
+        .search-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .patient-info {
+            display: none;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .patient-info.active {
+            display: block;
+        }
+        
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .patient-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .history-section {
+            margin-top: 25px;
+        }
+        
+        .history-list {
+            margin-top: 15px;
+        }
+        
+        .history-item {
+            background-color: var(--secondary-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .history-item:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .history-item.editing {
+            background-color: var(--history-color);
+            border-left-color: var(--warning-color);
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .history-date {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .history-vet {
+            font-style: italic;
+            color: #666;
+        }
+        
+        .history-content {
+            margin-bottom: 10px;
+        }
+        
+        .history-diagnosis, .history-treatment, .history-observations {
+            margin-bottom: 8px;
+        }
+        
+        .history-label {
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        
+        .edit-form {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .edit-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a7bc8;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .alert-error {
+            background-color: #ffebee;
+            color: var(--accent-color);
+            border: 1px solid #ffcdd2;
+        }
+        
+        .alert-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .alert-info {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #bbdefb;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+        
+        .edit-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+        
+        .history-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .search-input {
+                flex-direction: column;
+            }
+            
+            .patient-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .patient-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Clínica Veterinaria</div>
+            <h1>Modificar Atenciones Previas</h1>
+        </header>
+        
+        <div class="main-content">
+            <div class="alert alert-info" id="alertInfo">
+                Busque una mascota por nombre o número de chip para ver su historial de atenciones.
+            </div>
+            
+            <div class="alert alert-success" id="alertSuccess">
+                Atención modificada correctamente. Los cambios han sido guardados en el historial.
+            </div>
+            
+            <div class="alert alert-error" id="alertError">
+                Error: No se pudo modificar la atención. Verifique los datos e intente nuevamente.
+            </div>
+            
+            <div class="search-section">
+                <h2>Buscar Mascota</h2>
+                
+                <div class="search-input">
+                    <input type="text" id="searchInput" placeholder="Ingrese nombre de mascota o número de chip">
+                    <button class="btn btn-primary" id="btnBuscar">Buscar</button>
+                </div>
+                
+                <div class="patient-info" id="patientInfo">
+                    <div class="patient-header">
+                        <div>
+                            <div class="patient-name" id="patientName">Firulais</div>
+                            <div id="patientSpecies">Perro - Labrador</div>
+                        </div>
+                        <div>
+                            <div class="detail-item">
+                                <span class="detail-label">Dueño:</span>
+                                <span id="patientOwner">Juan Pérez González</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">RUT:</span>
+                                <span id="patientRut">12.345.678-9</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="patient-details">
+                        <div class="detail-item">
+                            <span class="detail-label">N° Chip:</span>
+                            <span id="patientChip">123456789</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Edad:</span>
+                            <span id="patientAge">3 años</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Sexo:</span>
+                            <span id="patientSex">Macho</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Última visita:</span>
+                            <span id="patientLastVisit">10/11/2025</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="history-section" id="historySection" style="display: none;">
+                <h2>Historial de Atenciones</h2>
+                
+                <div class="history-list" id="historyList">
+                    <!-- Las atenciones se generan con JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos del DOM
+            const searchInput = document.getElementById('searchInput');
+            const btnBuscar = document.getElementById('btnBuscar');
+            const patientInfo = document.getElementById('patientInfo');
+            const historySection = document.getElementById('historySection');
+            const historyList = document.getElementById('historyList');
+            const alertInfo = document.getElementById('alertInfo');
+            const alertSuccess = document.getElementById('alertSuccess');
+            const alertError = document.getElementById('alertError');
+            
+            // Elementos de información del paciente
+            const patientName = document.getElementById('patientName');
+            const patientSpecies = document.getElementById('patientSpecies');
+            const patientOwner = document.getElementById('patientOwner');
+            const patientRut = document.getElementById('patientRut');
+            const patientChip = document.getElementById('patientChip');
+            const patientAge = document.getElementById('patientAge');
+            const patientSex = document.getElementById('patientSex');
+            const patientLastVisit = document.getElementById('patientLastVisit');
+            
+            // Datos de ejemplo (simulación de base de datos)
+            const pacientes = [
+                {
+                    id: 1,
+                    nombre: "Firulais",
+                    especie: "Perro",
+                    raza: "Labrador",
+                    chip: "123456789",
+                    edad: "3 años",
+                    sexo: "Macho",
+                    dueno: {
+                        nombre: "Juan Pérez González",
+                        rut: "12.345.678-9",
+                        telefono: "+56 9 1234 5678"
+                    },
+                    ultimaVisita: "10/11/2025",
+                    historial: [
+                        {
+                            id: 101,
+                            fecha: "10/11/2025",
+                            veterinario: "Dr. Carlos Rodríguez",
+                            diagnostico: "Control de rutina. Estado general bueno.",
+                            tratamiento: "Vacuna polivalente anual. Desparasitación interna.",
+                            observaciones: "Mascota en buen estado de salud. Peso: 28 kg. Recomendado mantener dieta actual.",
+                            fechaControl: "10/12/2025"
+                        },
+                        {
+                            id: 102,
+                            fecha: "15/09/2025",
+                            veterinario: "Dra. María González",
+                            diagnostico: "Dermatitis alérgica estacional.",
+                            tratamiento: "Shampoo medicado cada 3 días por 2 semanas. Antihistamínico 1 comprimido diario por 10 días.",
+                            observaciones: "Posible alergia a polen. Revisar en 2 semanas. Evitar áreas con pasto recién cortado.",
+                            fechaControl: "29/09/2025"
+                        },
+                        {
+                            id: 103,
+                            fecha: "20/07/2025",
+                            veterinario: "Dr. Juan Pérez",
+                            diagnostico: "Infección de oído derecho.",
+                            tratamiento: "Gotas óticas 2 veces al día por 7 días. Limpieza de oídos cada 3 días.",
+                            observaciones: "Mascota se rascaba mucho el oído. Mejoría notable después de 3 días de tratamiento.",
+                            fechaControl: "27/07/2025"
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    nombre: "Michi",
+                    especie: "Gato",
+                    raza: "Siamés",
+                    chip: "987654321",
+                    edad: "2 años",
+                    sexo: "Hembra",
+                    dueno: {
+                        nombre: "Ana Rodríguez Silva",
+                        rut: "98.765.432-1",
+                        telefono: "+56 9 5555 4444"
+                    },
+                    ultimaVisita: "05/11/2025",
+                    historial: [
+                        {
+                            id: 201,
+                            fecha: "05/11/2025",
+                            veterinario: "Dra. María González",
+                            diagnostico: "Esterilización rutinaria.",
+                            tratamiento: "Post-operatorio: reposo, alimentación blanda, control de puntos en 10 días.",
+                            observaciones: "Cirugía sin complicaciones. Mascota recuperándose bien.",
+                            fechaControl: "15/11/2025"
+                        }
+                    ]
+                }
+            ];
+            
+            // Variables de estado
+            let pacienteActual = null;
+            let atencionEditando = null;
+            
+            // Inicializar
+            mostrarAlerta('info', 'Busque una mascota por nombre o número de chip para ver su historial de atenciones.');
+            
+            // Evento de búsqueda
+            btnBuscar.addEventListener('click', function() {
+                buscarPaciente();
+            });
+            
+            // Buscar con Enter
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    buscarPaciente();
+                }
+            });
+            
+            // Función de búsqueda
+            function buscarPaciente() {
+                const termino = searchInput.value.trim().toLowerCase();
+                
+                if (!termino) {
+                    mostrarAlerta('error', 'Por favor, ingrese un nombre o número de chip para buscar.');
+                    return;
+                }
+                
+                // Buscar paciente
+                const pacienteEncontrado = pacientes.find(paciente => 
+                    paciente.nombre.toLowerCase().includes(termino) || 
+                    paciente.chip.includes(termino)
+                );
+                
+                if (pacienteEncontrado) {
+                    cargarPaciente(pacienteEncontrado);
+                    mostrarAlerta('info', `Paciente encontrado: ${pacienteEncontrado.nombre}`);
+                } else {
+                    ocultarPaciente();
+                    mostrarAlerta('error', 'No se encontró ningún paciente con los datos proporcionados.');
+                }
+            }
+            
+            // Cargar datos del paciente
+            function cargarPaciente(paciente) {
+                pacienteActual = paciente;
+                
+                // Actualizar información del paciente
+                patientName.textContent = paciente.nombre;
+                patientSpecies.textContent = `${paciente.especie} - ${paciente.raza}`;
+                patientOwner.textContent = paciente.dueno.nombre;
+                patientRut.textContent = paciente.dueno.rut;
+                patientChip.textContent = paciente.chip;
+                patientAge.textContent = paciente.edad;
+                patientSex.textContent = paciente.sexo;
+                patientLastVisit.textContent = paciente.ultimaVisita;
+                
+                // Mostrar secciones
+                patientInfo.classList.add('active');
+                historySection.style.display = 'block';
+                
+                // Cargar historial
+                cargarHistorial(paciente.historial);
+            }
+            
+            // Ocultar información del paciente
+            function ocultarPaciente() {
+                patientInfo.classList.remove('active');
+                historySection.style.display = 'none';
+                historyList.innerHTML = '';
+                pacienteActual = null;
+            }
+            
+            // Cargar historial de atenciones
+            function cargarHistorial(historial) {
+                historyList.innerHTML = '';
+                
+                if (historial.length === 0) {
+                    historyList.innerHTML = `
+                        <div class="empty-state">
+                            <p>No hay atenciones registradas para esta mascota.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Ordenar historial por fecha (más reciente primero)
+                historial.sort((a, b) => new Date(b.fecha.split('/').reverse().join('-')) - new Date(a.fecha.split('/').reverse().join('-')));
+                
+                historial.forEach(atencion => {
+                    const historiaItem = document.createElement('div');
+                    historiaItem.className = 'history-item';
+                    historiaItem.dataset.id = atencion.id;
+                    
+                    historiaItem.innerHTML = `
+                        <div class="history-header">
+                            <div class="history-date">${atencion.fecha}</div>
+                            <div class="history-vet">${atencion.veterinario}</div>
+                        </div>
+                        <div class="history-content">
+                            <div class="history-diagnosis">
+                                <span class="history-label">Diagnóstico:</span>
+                                <span class="diagnosis-text">${atencion.diagnostico}</span>
+                            </div>
+                            <div class="history-treatment">
+                                <span class="history-label">Tratamiento:</span>
+                                <span class="treatment-text">${atencion.tratamiento}</span>
+                            </div>
+                            <div class="history-observations">
+                                <span class="history-label">Observaciones:</span>
+                                <span class="observations-text">${atencion.observaciones}</span>
+                            </div>
+                            <div class="history-control">
+                                <span class="history-label">Próximo control:</span>
+                                <span class="control-text">${atencion.fechaControl}</span>
+                            </div>
+                        </div>
+                        <div class="history-actions">
+                            <button class="btn btn-warning btn-editar" data-id="${atencion.id}">Editar</button>
+                        </div>
+                        <div class="edit-form" id="editForm-${atencion.id}">
+                            <div class="form-group">
+                                <label for="diagnostico-${atencion.id}">Diagnóstico</label>
+                                <textarea id="diagnostico-${atencion.id}" class="edit-diagnostico">${atencion.diagnostico}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="tratamiento-${atencion.id}">Tratamiento</label>
+                                <textarea id="tratamiento-${atencion.id}" class="edit-tratamiento">${atencion.tratamiento}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="observaciones-${atencion.id}">Observaciones</label>
+                                <textarea id="observaciones-${atencion.id}" class="edit-observaciones">${atencion.observaciones}</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="fechaControl-${atencion.id}">Fecha de Control</label>
+                                <input type="text" id="fechaControl-${atencion.id}" class="edit-fecha-control" value="${atencion.fechaControl}">
+                            </div>
+                            <div class="edit-buttons">
+                                <button class="btn btn-secondary btn-cancelar" data-id="${atencion.id}">Cancelar</button>
+                                <button class="btn btn-success btn-guardar" data-id="${atencion.id}">Guardar Cambios</button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    historyList.appendChild(historiaItem);
+                    
+                    // Agregar event listeners a los botones de edición
+                    const btnEditar = historiaItem.querySelector('.btn-editar');
+                    const btnCancelar = historiaItem.querySelector('.btn-cancelar');
+                    const btnGuardar = historiaItem.querySelector('.btn-guardar');
+                    
+                    btnEditar.addEventListener('click', function() {
+                        iniciarEdicion(atencion.id);
+                    });
+                    
+                    btnCancelar.addEventListener('click', function() {
+                        cancelarEdicion(atencion.id);
+                    });
+                    
+                    btnGuardar.addEventListener('click', function() {
+                        guardarCambios(atencion.id);
+                    });
+                });
+            }
+            
+            // Iniciar edición de una atención
+            function iniciarEdicion(atencionId) {
+                // Si ya hay una edición en curso, cancelarla
+                if (atencionEditando) {
+                    cancelarEdicion(atencionEditando);
+                }
+                
+                // Encontrar los elementos relevantes
+                const historiaItem = document.querySelector(`.history-item[data-id="${atencionId}"]`);
+                const editForm = document.getElementById(`editForm-${atencionId}`);
+                
+                // Activar modo edición
+                historiaItem.classList.add('editing');
+                editForm.classList.add('active');
+                
+                // Ocultar botón de editar
+                historiaItem.querySelector('.btn-editar').style.display = 'none';
+                
+                // Actualizar estado
+                atencionEditando = atencionId;
+                
+                // Mostrar alerta informativa
+                mostrarAlerta('info', 'Modo edición activo. Realice los cambios necesarios y guarde o cancele.');
+            }
+            
+            // Cancelar edición
+            function cancelarEdicion(atencionId) {
+                // Encontrar los elementos relevantes
+                const historiaItem = document.querySelector(`.history-item[data-id="${atencionId}"]`);
+                const editForm = document.getElementById(`editForm-${atencionId}`);
+                
+                // Desactivar modo edición
+                historiaItem.classList.remove('editing');
+                editForm.classList.remove('active');
+                
+                // Mostrar botón de editar
+                historiaItem.querySelector('.btn-editar').style.display = 'block';
+                
+                // Restablecer estado
+                atencionEditando = null;
+                
+                // Mostrar alerta
+                mostrarAlerta('info', 'Edición cancelada. No se guardaron cambios.');
+            }
+            
+            // Guardar cambios en una atención
+            function guardarCambios(atencionId) {
+                // Obtener valores del formulario
+                const diagnostico = document.getElementById(`diagnostico-${atencionId}`).value.trim();
+                const tratamiento = document.getElementById(`tratamiento-${atencionId}`).value.trim();
+                const observaciones = document.getElementById(`observaciones-${atencionId}`).value.trim();
+                const fechaControl = document.getElementById(`fechaControl-${atencionId}`).value.trim();
+                
+                // Validar campos obligatorios
+                if (!diagnostico || !tratamiento) {
+                    mostrarAlerta('error', 'Los campos Diagnóstico y Tratamiento son obligatorios.');
+                    return;
+                }
+                
+                // Encontrar la atención en el paciente actual
+                const atencionIndex = pacienteActual.historial.findIndex(a => a.id === atencionId);
+                
+                if (atencionIndex !== -1) {
+                    // Actualizar datos
+                    pacienteActual.historial[atencionIndex].diagnostico = diagnostico;
+                    pacienteActual.historial[atencionIndex].tratamiento = tratamiento;
+                    pacienteActual.historial[atencionIndex].observaciones = observaciones;
+                    pacienteActual.historial[atencionIndex].fechaControl = fechaControl;
+                    
+                    // En un sistema real, aquí se enviarían los cambios al servidor
+                    console.log('Atención modificada:', pacienteActual.historial[atencionIndex]);
+                    
+                    // Actualizar la visualización
+                    const historiaItem = document.querySelector(`.history-item[data-id="${atencionId}"]`);
+                    historiaItem.querySelector('.diagnosis-text').textContent = diagnostico;
+                    historiaItem.querySelector('.treatment-text').textContent = tratamiento;
+                    historiaItem.querySelector('.observations-text').textContent = observaciones;
+                    historiaItem.querySelector('.control-text').textContent = fechaControl;
+                    
+                    // Finalizar edición
+                    cancelarEdicion(atencionId);
+                    
+                    // Mostrar éxito
+                    mostrarAlerta('success', 'Atención modificada correctamente. Los cambios han sido guardados en el historial.');
+                }
+            }
+            
+            // Funciones auxiliares
+            function mostrarAlerta(tipo, mensaje) {
+                // Ocultar todas las alertas primero
+                alertInfo.style.display = 'none';
+                alertSuccess.style.display = 'none';
+                alertError.style.display = 'none';
+                
+                // Mostrar la alerta correspondiente
+                if (tipo === 'success') {
+                    alertSuccess.textContent = mensaje;
+                    alertSuccess.style.display = 'block';
+                } else if (tipo === 'error') {
+                    alertError.textContent = mensaje;
+                    alertError.style.display = 'block';
+                } else {
+                    alertInfo.textContent = mensaje;
+                    alertInfo.style.display = 'block';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

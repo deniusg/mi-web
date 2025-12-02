@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Veterinaria - Modificar Datos del Dueño</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5f5f5;
+            --accent-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --text-color: #333;
+            --border-color: #ddd;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .main-content {
+            background-color: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        
+        .search-section {
+            background-color: var(--secondary-color);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        
+        .search-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .owner-info {
+            display: none;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .owner-info.active {
+            display: block;
+        }
+        
+        .owner-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        .owner-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .owner-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .pets-section {
+            margin-top: 25px;
+        }
+        
+        .pets-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .pet-card {
+            background-color: var(--secondary-color);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .pet-name {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .pet-details {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .edit-form {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .edit-form.active {
+            display: block;
+        }
+        
+        .form-section {
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        .required::after {
+            content: " *";
+            color: var(--accent-color);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a7bc8;
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .alert {
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .alert-error {
+            background-color: #ffebee;
+            color: var(--accent-color);
+            border: 1px solid #ffcdd2;
+        }
+        
+        .alert-success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .alert-info {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #bbdefb;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+        
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .col {
+            flex: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .search-input {
+                flex-direction: column;
+            }
+            
+            .owner-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .owner-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .pets-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .row {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Clínica Veterinaria</div>
+            <h1>Modificar Datos del Dueño</h1>
+        </header>
+        
+        <div class="main-content">
+            <div class="alert alert-info" id="alertInfo">
+                Busque un dueño por RUT o nombre para modificar sus datos.
+            </div>
+            
+            <div class="alert alert-success" id="alertSuccess">
+                Datos del dueño modificados correctamente. Los cambios se han aplicado a todas sus mascotas.
+            </div>
+            
+            <div class="alert alert-error" id="alertError">
+                Error: No se pudieron modificar los datos. Verifique la información e intente nuevamente.
+            </div>
+            
+            <div class="search-section">
+                <h2>Buscar Dueño</h2>
+                
+                <div class="search-input">
+                    <input type="text" id="searchInput" placeholder="Ingrese RUT o nombre del dueño">
+                    <button class="btn btn-primary" id="btnBuscar">Buscar</button>
+                </div>
+                
+                <div class="owner-info" id="ownerInfo">
+                    <div class="owner-header">
+                        <div>
+                            <div class="owner-name" id="ownerName">Juan Pérez González</div>
+                            <div id="ownerRut">RUT: 12.345.678-9</div>
+                        </div>
+                        <button class="btn btn-warning" id="btnModificar">Modificar Datos</button>
+                    </div>
+                    
+                    <div class="owner-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Teléfono Principal</span>
+                            <span id="ownerPhone">+56 9 1234 5678</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Email</span>
+                            <span id="ownerEmail">juan.perez@email.com</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Teléfono Secundario</span>
+                            <span id="ownerPhone2">+56 9 8765 4321</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Dirección</span>
+                            <span id="ownerAddress">Av. Principal 123, Santiago, Chile</span>
+                        </div>
+                    </div>
+                    
+                    <div class="pets-section">
+                        <h3>Mascotas Registradas</h3>
+                        <div class="pets-list" id="petsList">
+                            <!-- Las mascotas se generan con JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="edit-form" id="editForm">
+                <h2>Modificar Datos del Dueño</h2>
+                
+                <form id="ownerForm">
+                    <div class="form-section">
+                        <h3>Información Personal</h3>
+                        
+                        <div class="row">
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="editRut" class="required">RUT</label>
+                                    <input type="text" id="editRut" name="rut" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="editNombres" class="required">Nombres</label>
+                                    <input type="text" id="editNombres" name="nombres" required>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="editApellidos" class="required">Apellidos</label>
+                                    <input type="text" id="editApellidos" name="apellidos" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Información de Contacto</h3>
+                        
+                        <div class="row">
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="editPhone" class="required">Teléfono Principal</label>
+                                    <input type="tel" id="editPhone" name="phone" required>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="editEmail" class="required">Email</label>
+                                    <input type="email" id="editEmail" name="email" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="editPhone2">Teléfono Secundario</label>
+                                    <input type="tel" id="editPhone2" name="phone2">
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="form-group">
+                                    <label for="editAddress">Dirección</label>
+                                    <input type="text" id="editAddress" name="address">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h3>Información Adicional</h3>
+                        
+                        <div class="form-group">
+                            <label for="editNotes">Notas</label>
+                            <textarea id="editNotes" name="notes" placeholder="Información adicional sobre el dueño..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" id="btnCancelar">Cancelar</button>
+                        <button type="submit" class="btn btn-success" id="btnGuardar">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos del DOM
+            const searchInput = document.getElementById('searchInput');
+            const btnBuscar = document.getElementById('btnBuscar');
+            const ownerInfo = document.getElementById('ownerInfo');
+            const editForm = document.getElementById('editForm');
+            const ownerForm = document.getElementById('ownerForm');
+            const btnModificar = document.getElementById('btnModificar');
+            const btnCancelar = document.getElementById('btnCancelar');
+            const btnGuardar = document.getElementById('btnGuardar');
+            const petsList = document.getElementById('petsList');
+            const alertInfo = document.getElementById('alertInfo');
+            const alertSuccess = document.getElementById('alertSuccess');
+            const alertError = document.getElementById('alertError');
+            
+            // Elementos de información del dueño
+            const ownerName = document.getElementById('ownerName');
+            const ownerRut = document.getElementById('ownerRut');
+            const ownerPhone = document.getElementById('ownerPhone');
+            const ownerEmail = document.getElementById('ownerEmail');
+            const ownerPhone2 = document.getElementById('ownerPhone2');
+            const ownerAddress = document.getElementById('ownerAddress');
+            
+            // Elementos del formulario de edición
+            const editRut = document.getElementById('editRut');
+            const editNombres = document.getElementById('editNombres');
+            const editApellidos = document.getElementById('editApellidos');
+            const editPhone = document.getElementById('editPhone');
+            const editEmail = document.getElementById('editEmail');
+            const editPhone2 = document.getElementById('editPhone2');
+            const editAddress = document.getElementById('editAddress');
+            const editNotes = document.getElementById('editNotes');
+            
+            // Datos de ejemplo (simulación de base de datos)
+            const dueños = [
+                {
+                    id: 1,
+                    rut: "12.345.678-9",
+                    nombres: "Juan",
+                    apellidos: "Pérez González",
+                    telefono: "+56 9 1234 5678",
+                    email: "juan.perez@email.com",
+                    telefono2: "+56 9 8765 4321",
+                    direccion: "Av. Principal 123, Santiago, Chile",
+                    notas: "Cliente preferente. Siempre puntual en las citas.",
+                    mascotas: [
+                        {
+                            id: 1,
+                            nombre: "Firulais",
+                            especie: "Perro",
+                            raza: "Labrador",
+                            edad: "3 años",
+                            sexo: "Macho"
+                        },
+                        {
+                            id: 2,
+                            nombre: "Luna",
+                            especie: "Gato",
+                            raza: "Siamés",
+                            edad: "1 año",
+                            sexo: "Hembra"
+                        }
+                    ]
+                },
+                {
+                    id: 2,
+                    rut: "98.765.432-1",
+                    nombres: "Ana",
+                    apellidos: "Rodríguez Silva",
+                    telefono: "+56 9 5555 4444",
+                    email: "ana.rodriguez@email.com",
+                    telefono2: "",
+                    direccion: "Calle Secundaria 456, Providencia, Chile",
+                    notas: "",
+                    mascotas: [
+                        {
+                            id: 3,
+                            nombre: "Michi",
+                            especie: "Gato",
+                            raza: "Persa",
+                            edad: "2 años",
+                            sexo: "Macho"
+                        }
+                    ]
+                }
+            ];
+            
+            // Variables de estado
+            let dueñoActual = null;
+            
+            // Inicializar
+            mostrarAlerta('info', 'Busque un dueño por RUT o nombre para modificar sus datos.');
+            
+            // Evento de búsqueda
+            btnBuscar.addEventListener('click', function() {
+                buscarDueño();
+            });
+            
+            // Buscar con Enter
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    buscarDueño();
+                }
+            });
+            
+            // Botón modificar
+            btnModificar.addEventListener('click', function() {
+                iniciarEdicion();
+            });
+            
+            // Botón cancelar
+            btnCancelar.addEventListener('click', function() {
+                cancelarEdicion();
+            });
+            
+            // Enviar formulario
+            ownerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                guardarCambios();
+            });
+            
+            // Función de búsqueda
+            function buscarDueño() {
+                const termino = searchInput.value.trim().toLowerCase();
+                
+                if (!termino) {
+                    mostrarAlerta('error', 'Por favor, ingrese un RUT o nombre para buscar.');
+                    return;
+                }
+                
+                // Buscar dueño
+                const dueñoEncontrado = dueños.find(dueño => 
+                    dueño.rut.toLowerCase().includes(termino) || 
+                    `${dueño.nombres} ${dueño.apellidos}`.toLowerCase().includes(termino)
+                );
+                
+                if (dueñoEncontrado) {
+                    cargarDueño(dueñoEncontrado);
+                    mostrarAlerta('info', `Dueño encontrado: ${dueñoEncontrado.nombres} ${dueñoEncontrado.apellidos}`);
+                } else {
+                    ocultarDueño();
+                    mostrarAlerta('error', 'No se encontró ningún dueño con los datos proporcionados.');
+                }
+            }
+            
+            // Cargar datos del dueño
+            function cargarDueño(dueño) {
+                dueñoActual = dueño;
+                
+                // Actualizar información del dueño
+                ownerName.textContent = `${dueño.nombres} ${dueño.apellidos}`;
+                ownerRut.textContent = `RUT: ${dueño.rut}`;
+                ownerPhone.textContent = dueño.telefono;
+                ownerEmail.textContent = dueño.email;
+                ownerPhone2.textContent = dueño.telefono2 || "No registrado";
+                ownerAddress.textContent = dueño.direccion || "No registrada";
+                
+                // Cargar mascotas
+                cargarMascotas(dueño.mascotas);
+                
+                // Mostrar sección
+                ownerInfo.classList.add('active');
+                
+                // Ocultar formulario de edición si está visible
+                editForm.classList.remove('active');
+            }
+            
+            // Ocultar información del dueño
+            function ocultarDueño() {
+                ownerInfo.classList.remove('active');
+                editForm.classList.remove('active');
+                petsList.innerHTML = '';
+                dueñoActual = null;
+            }
+            
+            // Cargar lista de mascotas
+            function cargarMascotas(mascotas) {
+                petsList.innerHTML = '';
+                
+                if (mascotas.length === 0) {
+                    petsList.innerHTML = `
+                        <div class="empty-state">
+                            <p>No hay mascotas registradas para este dueño.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                mascotas.forEach(mascota => {
+                    const petCard = document.createElement('div');
+                    petCard.className = 'pet-card';
+                    
+                    petCard.innerHTML = `
+                        <div class="pet-name">${mascota.nombre}</div>
+                        <div class="pet-details">
+                            <div>${mascota.especie} - ${mascota.raza}</div>
+                            <div>${mascota.edad} - ${mascota.sexo}</div>
+                        </div>
+                    `;
+                    
+                    petsList.appendChild(petCard);
+                });
+            }
+            
+            // Iniciar edición
+            function iniciarEdicion() {
+                if (!dueñoActual) return;
+                
+                // Llenar formulario con datos actuales
+                editRut.value = dueñoActual.rut;
+                editNombres.value = dueñoActual.nombres;
+                editApellidos.value = dueñoActual.apellidos;
+                editPhone.value = dueñoActual.telefono;
+                editEmail.value = dueñoActual.email;
+                editPhone2.value = dueñoActual.telefono2 || '';
+                editAddress.value = dueñoActual.direccion || '';
+                editNotes.value = dueñoActual.notas || '';
+                
+                // Mostrar formulario
+                editForm.classList.add('active');
+                
+                // Desplazar hacia el formulario
+                editForm.scrollIntoView({ behavior: 'smooth' });
+                
+                // Mostrar alerta informativa
+                mostrarAlerta('info', 'Modifique los datos del dueño. Los cambios se aplicarán a todas sus mascotas.');
+            }
+            
+            // Cancelar edición
+            function cancelarEdicion() {
+                editForm.classList.remove('active');
+                mostrarAlerta('info', 'Edición cancelada. No se guardaron cambios.');
+            }
+            
+            // Guardar cambios
+            function guardarCambios() {
+                if (!dueñoActual) return;
+                
+                // Obtener valores del formulario
+                const rut = editRut.value.trim();
+                const nombres = editNombres.value.trim();
+                const apellidos = editApellidos.value.trim();
+                const telefono = editPhone.value.trim();
+                const email = editEmail.value.trim();
+                const telefono2 = editPhone2.value.trim();
+                const direccion = editAddress.value.trim();
+                const notas = editNotes.value.trim();
+                
+                // Validar campos obligatorios
+                if (!rut || !nombres || !apellidos || !telefono || !email) {
+                    mostrarAlerta('error', 'Por favor, complete todos los campos obligatorios.');
+                    return;
+                }
+                
+                // Validar formato de email
+                if (!validarEmail(email)) {
+                    mostrarAlerta('error', 'Por favor, ingrese un email válido.');
+                    return;
+                }
+                
+                // Actualizar datos del dueño
+                dueñoActual.rut = rut;
+                dueñoActual.nombres = nombres;
+                dueñoActual.apellidos = apellidos;
+                dueñoActual.telefono = telefono;
+                dueñoActual.email = email;
+                dueñoActual.telefono2 = telefono2;
+                dueñoActual.direccion = direccion;
+                dueñoActual.notas = notas;
+                
+                // En un sistema real, aquí se enviarían los cambios al servidor
+                // y se actualizarían todas las fichas de mascotas asociadas
+                console.log('Datos del dueño modificados:', dueñoActual);
+                console.log('Mascotas afectadas:', dueñoActual.mascotas.map(m => m.nombre));
+                
+                // Actualizar la visualización
+                cargarDueño(dueñoActual);
+                
+                // Ocultar formulario
+                editForm.classList.remove('active');
+                
+                // Mostrar éxito
+                mostrarAlerta('success', 'Datos del dueño modificados correctamente. Los cambios se han aplicado a todas sus mascotas.');
+            }
+            
+            // Funciones auxiliares
+            function mostrarAlerta(tipo, mensaje) {
+                // Ocultar todas las alertas primero
+                alertInfo.style.display = 'none';
+                alertSuccess.style.display = 'none';
+                alertError.style.display = 'none';
+                
+                // Mostrar la alerta correspondiente
+                if (tipo === 'success') {
+                    alertSuccess.textContent = mensaje;
+                    alertSuccess.style.display = 'block';
+                } else if (tipo === 'error') {
+                    alertError.textContent = mensaje;
+                    alertError.style.display = 'block';
+                } else {
+                    alertInfo.textContent = mensaje;
+                    alertInfo.style.display = 'block';
+                }
+            }
+            
+            function validarEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+        });
+    </script>
+</body>
+</html>
